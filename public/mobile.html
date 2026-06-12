@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sağ Salim — Cihaz</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="m-wrap">
+    <div class="m-head">
+      <div class="brand">
+        <span class="brand-mark">✚</span>
+        <span class="brand-name">Sağ Salim</span>
+      </div>
+      <p id="device-name">Cihaz eşleştiriliyor…</p>
+    </div>
+
+    <div id="msg"></div>
+
+    <!-- Durum kartı -->
+    <div class="m-status paused" id="m-status">
+      <div class="ms-label" id="ms-label">HAZIR</div>
+      <div class="ms-big" id="ms-big">Beklemede</div>
+      <div class="ms-sub" id="ms-sub">İzlemeyi başlatmak için izin verin.</div>
+    </div>
+
+    <!-- Anlık okumalar -->
+    <div class="m-readout">
+      <div class="m-cell"><div class="mc-val" id="r-svm">—</div><div class="mc-lab">İvme (m/s²)</div></div>
+      <div class="m-cell"><div class="mc-val" id="r-sent">0</div><div class="mc-lab">Gönderilen</div></div>
+      <div class="m-cell"><div class="mc-val" id="r-buffer">0</div><div class="mc-lab">Tampondaki</div></div>
+      <div class="m-cell"><div class="mc-val" id="r-gps">—</div><div class="mc-lab">Konum</div></div>
+    </div>
+
+    <div class="m-actions">
+      <button class="btn btn-primary btn-block" id="btn-start">İzlemeyi Başlat</button>
+      <button class="btn btn-ghost btn-block hidden" id="btn-stop">Durdur</button>
+      <button class="btn btn-ghost btn-block" id="btn-sim">Sensörsüz Demo (simülasyon)</button>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="card-head"><h2>Etkinlik Günlüğü</h2></div>
+      <div class="m-log" id="log"></div>
+    </div>
+
+    <p class="auth-hint">Bu sayfa izlenen kişinin telefonunda açık kalmalıdır.
+      Hareket sensörü ve konum verisi yalnızca güvenliğiniz için kullanılır.</p>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/mobile.js"></script>
+</body>
+</html>

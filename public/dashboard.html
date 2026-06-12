@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sağ Salim — İzleme Paneli</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Üst bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✚</span>
+        <span class="brand-name">Sağ Salim</span>
+      </div>
+      <div class="spacer"></div>
+      <span class="conn" id="conn"><span class="dot dot-off"></span> Bağlanıyor…</span>
+      <span class="who">Giriş: <b id="who-name">—</b> <span class="badge badge-muted" id="who-role">—</span></span>
+      <button class="btn btn-ghost btn-sm" id="btn-users" style="display:none">Kullanıcılar</button>
+      <button class="btn btn-ghost btn-sm" id="btn-logout">Çıkış</button>
+    </header>
+
+    <div class="layout">
+      <!-- Sol: cihaz listesi -->
+      <aside>
+        <div class="card-head" style="border:none;padding:4px 4px 12px">
+          <h2>İzlenen Cihazlar</h2>
+          <button class="btn btn-primary btn-sm" id="btn-add">+ Ekle</button>
+        </div>
+        <div class="devices" id="device-list">
+          <div class="empty"><span class="e-ico">📱</span>Yükleniyor…</div>
+        </div>
+      </aside>
+
+      <!-- Sağ: ana içerik -->
+      <section class="main">
+        <!-- Durum kartı -->
+        <div class="card status-card status-state-safe" id="status-card">
+          <div class="status-hero">
+            <div class="status-ring pulse" id="status-ring"><span class="ico" id="status-ico">🛡️</span></div>
+            <div class="status-text">
+              <h1 id="status-title">Bir cihaz seçin</h1>
+              <p id="status-sub">İzlemek istediğiniz cihazı soldan seçin.</p>
+            </div>
+            <div class="spacer"></div>
+            <div style="text-align:right">
+              <div class="badge badge-muted" id="status-device">—</div>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><div class="m-val" id="m-svm">—</div><div class="m-lab">Anlık İvme (m/s²)</div></div>
+            <div class="metric"><div class="m-val" id="m-rate">—</div><div class="m-lab">Örnek / sn</div></div>
+            <div class="metric"><div class="m-val" id="m-alarms">0</div><div class="m-lab">Toplam Alarm</div></div>
+            <div class="metric"><div class="m-val" id="m-last">—</div><div class="m-lab">Son Görülme</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Canlı grafik -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Canlı İvme Grafiği (SVM)</h2>
+              <span class="badge badge-muted">son 60 sn</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chart"></canvas></div>
+          </div>
+
+          <!-- Harita -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Konum</h2>
+              <span class="badge badge-muted" id="loc-meta">—</span>
+            </div>
+            <div id="map"></div>
+            <div class="map-empty hidden" id="map-empty">Henüz konum verisi yok.</div>
+          </div>
+        </div>
+
+        <!-- Alarm akışı -->
+        <div class="card">
+          <div class="card-head">
+            <h2>Alarm Akışı</h2>
+            <div class="row">
+              <a class="btn btn-ghost btn-sm" id="btn-csv" href="#">CSV indir</a>
+            </div>
+          </div>
+          <div class="alarm-list" id="alarm-list">
+            <div class="empty"><span class="e-ico">🔔</span>Henüz alarm yok.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Cihaz ekle / eşleştir penceresi -->
+  <div id="modal" class="auth-wrap hidden" style="position:fixed;inset:0;z-index:100;background:rgba(20,36,43,.45)">
+    <div class="auth-card" style="max-width:460px">
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Kullanıcılar (admin) penceresi -->
+  <div id="users-modal" class="auth-wrap hidden" style="position:fixed;inset:0;z-index:100;background:rgba(20,36,43,.45)">
+    <div class="auth-card" style="max-width:640px">
+      <div class="card-head" style="border:none;padding:0 0 14px">
+        <h2>Kullanıcılar</h2>
+        <button class="btn btn-ghost btn-sm" id="users-close">Kapat</button>
+      </div>
+      <div id="users-body"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="vendor/chart.umd.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sağ Salim API",
+    "version": "1.0.0",
+    "description": "Mobil Düşme ve Hareketsizlik Tespit Platformu REST API'si."
+  },
+  "servers": [{ "url": "/" }],
+  "tags": [
+    { "name": "Auth", "description": "Kimlik doğrulama" },
+    { "name": "Devices", "description": "Cihaz yönetimi ve okumalar" },
+    { "name": "Sensors", "description": "Mobil istemci veri alımı" },
+    { "name": "Alarms", "description": "Alarm yönetimi" },
+    { "name": "Users", "description": "Kullanıcı yönetimi (admin)" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" },
+      "deviceToken": { "type": "apiKey", "in": "header", "name": "x-device-token" }
+    },
+    "schemas": {
+      "Reading": {
+        "type": "object",
+        "required": ["ts", "accX", "accY", "accZ"],
+        "properties": {
+          "ts": { "type": "integer", "description": "İstemci zaman damgası (epoch ms)" },
+          "accX": { "type": "number" }, "accY": { "type": "number" }, "accZ": { "type": "number" },
+          "gyroX": { "type": "number" }, "gyroY": { "type": "number" }, "gyroZ": { "type": "number" },
+          "lat": { "type": "number" }, "lng": { "type": "number" }
+        }
+      },
+      "Alarm": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "device_id": { "type": "integer" },
+          "type": { "type": "string", "enum": ["FALL", "INACTIVITY", "ANOMALY"] },
+          "severity": { "type": "string", "enum": ["low", "medium", "high"] },
+          "message": { "type": "string" },
+          "value": { "type": "number" },
+          "ts": { "type": "integer" },
+          "acknowledged": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"], "summary": "Kayıt ol (ilk kullanıcı admin olur)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["name", "email", "password"],
+          "properties": { "name": { "type": "string" }, "email": { "type": "string" }, "password": { "type": "string", "minLength": 6 } }
+        } } } },
+        "responses": { "201": { "description": "Oluşturuldu (token döner)" }, "409": { "description": "Email kayıtlı" } }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"], "summary": "Giriş yap",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["email", "password"],
+          "properties": { "email": { "type": "string" }, "password": { "type": "string" } }
+        } } } },
+        "responses": { "200": { "description": "Token döner" }, "401": { "description": "Hatalı kimlik" } }
+      }
+    },
+    "/api/auth/me": {
+      "get": { "tags": ["Auth"], "summary": "Mevcut kullanıcı", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Kullanıcı bilgisi" } } }
+    },
+    "/api/devices": {
+      "get": { "tags": ["Devices"], "summary": "Cihazları listele", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Cihaz listesi" } } },
+      "post": { "tags": ["Devices"], "summary": "Cihaz oluştur (device_token üretir)", "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["name"],
+          "properties": { "name": { "type": "string" }, "platform": { "type": "string" } } } } } },
+        "responses": { "201": { "description": "Cihaz oluşturuldu" } } }
+    },
+    "/api/devices/{id}/readings": {
+      "get": { "tags": ["Devices"], "summary": "Cihazın zaman serisi okumaları", "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "from", "in": "query", "schema": { "type": "integer" } },
+          { "name": "to", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Okuma listesi" }, "403": { "description": "Yetkisiz" } } }
+    },
+    "/api/sensors/readings": {
+      "post": { "tags": ["Sensors"], "summary": "Toplu sensör verisi gönder", "security": [{ "deviceToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["readings"],
+          "properties": { "readings": { "type": "array", "items": { "$ref": "#/components/schemas/Reading" } } } } } } },
+        "responses": { "201": { "description": "Kaydedildi + üretilen alarmlar" }, "401": { "description": "Geçersiz cihaz token" } } }
+    },
+    "/api/sensors/device": {
+      "get": { "tags": ["Sensors"], "summary": "Token ile cihaz bilgisini doğrula", "security": [{ "deviceToken": [] }],
+        "responses": { "200": { "description": "Cihaz bilgisi" } } }
+    },
+    "/api/alarms": {
+      "get": { "tags": ["Alarms"], "summary": "Alarmları listele", "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["FALL", "INACTIVITY", "ANOMALY"] } },
+          { "name": "acknowledged", "in": "query", "schema": { "type": "string", "enum": ["true", "false"] } }
+        ],
+        "responses": { "200": { "description": "Alarm listesi" } } }
+    },
+    "/api/alarms/{id}/ack": {
+      "post": { "tags": ["Alarms"], "summary": "Alarmı onayla", "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Onaylandı" } } }
+    },
+    "/api/alarms/export.csv": {
+      "get": { "tags": ["Alarms"], "summary": "Alarmları CSV indir", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "CSV dosyası" } } }
+    },
+    "/api/users": {
+      "get": { "tags": ["Users"], "summary": "Kullanıcıları listele (admin)", "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Kullanıcı listesi" }, "403": { "description": "Yetkisiz" } } }
+    }
+  }
+}

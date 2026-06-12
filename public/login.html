@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sağ Salim — Giriş</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand">
+        <span class="brand-mark">✚</span>
+        <span class="brand-name">Sağ Salim<small>Düşme ve hareketsizlik izleme</small></span>
+      </div>
+      <p class="auth-tagline">Sevdikleriniz her an güvende.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login">Giriş Yap</button>
+        <button class="auth-tab" id="tab-register">Kayıt Ol</button>
+      </div>
+
+      <div id="msg"></div>
+
+      <!-- Giriş formu -->
+      <div id="form-login">
+        <div class="field">
+          <label for="l-email">E-posta</label>
+          <input class="input" id="l-email" type="email" placeholder="bakici@sagsalim.local" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="l-pass">Parola</label>
+          <input class="input" id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-login">Giriş Yap</button>
+      </div>
+
+      <!-- Kayıt formu -->
+      <div id="form-register" class="hidden">
+        <div class="field">
+          <label for="r-name">Ad Soyad</label>
+          <input class="input" id="r-name" type="text" placeholder="Ayşe Yılmaz" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="r-email">E-posta</label>
+          <input class="input" id="r-email" type="email" placeholder="ornek@sagsalim.local" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="r-pass">Parola <span class="muted">(en az 6 karakter)</span></label>
+          <input class="input" id="r-pass" type="password" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-register">Hesap Oluştur</button>
+      </div>
+
+      <p class="auth-hint">Demo: <b>admin@sagsalim.local</b> / <b>admin123</b></p>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

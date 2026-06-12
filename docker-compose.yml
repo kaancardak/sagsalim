@@ -1,0 +1,17 @@
+services:
+  sagsalim:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - USE_HTTPS=true
+      - JWT_SECRET=degistir-bu-anahtari
+    volumes:
+      - sagsalim_data:/app/data
+      - sagsalim_certs:/app/certs
+    restart: unless-stopped
+
+volumes:
+  sagsalim_data:
+  sagsalim_certs:
